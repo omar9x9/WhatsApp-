@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FixWhatsApp Helper Pro | Alariqi Soft</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #121826;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .container { max-width: 420px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 20px; padding-top: 8px; }
+    .header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .version { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .status-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.95rem; }
+    .status-row:last-child { margin-bottom: 0; }
+    .icon { width: 26px; text-align: center; font-size: 1.15rem; }
+    .success { color: var(--success); }
+    .waiting { color: var(--warning); }
+    .error { color: var(--danger); }
+    .info-box {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+    .info-box div { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .info-box div:last-child { margin-bottom: 0; }
+    .label { color: var(--muted); }
+    .value { font-weight: 600; }
+    .conn-box {
+      background: #0f172a;
+      border: 1px dashed #334155;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+    .conn-box.connected { border-color: var(--success); background: rgba(16,185,129,0.08); }
+    .file-label {
+      display: block;
+      text-align: center;
+      padding: 13px;
+      background: #1e293b;
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .file-label.has-file { border-color: var(--success); color: var(--success); }
+    input[type="file"] { display: none; }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      margin-bottom: 11px;
+      transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-connect { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+    .btn-main { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .btn-info { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+    .btn-dl { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .btn-install { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .btn-restore { background: linear-gradient(135deg, #10b981, #059669); }
+    .log {
+      margin-top: 18px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      max-height: 190px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      font-family: monospace;
+      direction: ltr;
+      text-align: left;
+      color: #94a3b8;
+    }
+    .log-success { color: #34d399; }
+    .log-error { color: #f87171; }
+    .log-info { color: #60a5fa; }
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-bottom: 20px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: 0.3s;
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>FixWhatsApp Helper Pro</h1>
+      <div class="version">v6.0 • Alariqi Soft</div>
+    </div>
+
+    <div class="card">
+      <div class="status-row">
+        <span class="icon success">✓</span>
+        <span>تم جلب وتجهيز ملف الباك أب المخصص بنجاح</span>
+      </div>
+      <div class="info-box">
+        <div><span class="label">العميل / الفني</span><span class="value">باجيرا</span></div>
+        <div><span class="label">اسم الملف</span><span class="value">alriqi.ab</span></div>
+        <div><span class="label">الحجم</span><span class="value">\~42 MB</span></div>
+      </div>
+    </div>
+
+    <div class="conn-box" id="connBox">
+      <span id="connText">🔌 في انتظار توصيل جهاز Android ...</span>
+    </div>
+
+    <label class="file-label" id="fileLabel" for="abFile">
+      📁 اختر ملف النسخة الاحتياطية (.ab)
+    </label>
+    <input type="file" id="abFile" accept=".ab,.AB">
+
+    <button class="btn btn-connect" id="btnConnect" onclick="toggleConnect()">
+      ⚡ الاتصال بالجهاز (WebUSB)
+    </button>
+
+    <button class="btn btn-main" id="btnMain" onclick="runMain()" disabled>
+      🧪 التجريب الرئيسي (Alariqi Soft)
+    </button>
+
+    <button class="btn btn-info" id="btnInfo" onclick="readInfo()" disabled>
+      📱 قراءة المعلومات
+    </button>
+
+    <button class="btn btn-dl" onclick="downloadApk()">
+      ☁️ تنزيل ملف الواتساب
+    </button>
+
+    <button class="btn btn-install" id="btnInstall" onclick="installApk()" disabled>
+      📲 تثبيت الواتس القديم
+    </button>
+
+    <button class="btn btn-restore" id="btnRestore" onclick="restoreBackup()" disabled>
+      🏠 استعادة النسخة
+    </button>
+
+    <div class="log" id="log"></div>
+
+    <div class="footer">
+      Alariqi Soft • للاستخدام الفني فقط<br>
+      يعمل على Chrome / Edge فقط
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let device = null;
+    let connected = false;
+    let abFile = null;
+
+    function log(msg, type = 'info') {
+      const box = document.getElementById('log');
+      const div = document.createElement('div');
+      div.className = 'log-' + type;
+      const t = new Date().toLocaleTimeString('ar-EG', {hour12:false});
+      div.textContent = `[${t}] ${msg}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function setConnected(state, name = '') {
+      connected = state;
+      const box = document.getElementById('connBox');
+      const text = document.getElementById('connText');
+      const btns = ['btnMain','btnInfo','btnInstall','btnRestore'];
+
+      if (state) {
+        box.classList.add('connected');
+        text.textContent = '✅ متصل: ' + (name || 'Android Device');
+        document.getElementById('btnConnect').textContent = '🔌 قطع الاتصال';
+        btns.forEach(id => document.getElementById(id).disabled = false);
+        if (!abFile) document.getElementById('btnRestore').disabled = true;
+      } else {
+        box.classList.remove('connected');
+        text.textContent = '🔌 في انتظار توصيل جهاز Android ...';
+        document.getElementById('btnConnect').textContent = '⚡ الاتصال بالجهاز (WebUSB)';
+        btns.forEach(id => document.getElementById(id).disabled = true);
+      }
+    }
+
+    async function toggleConnect() {
+      if (connected) {
+        try { if (device) await device.close(); } catch(e) {}
+        device = null;
+        setConnected(false);
+        log('تم قطع الاتصال', 'info');
+        toast('تم قطع الاتصال');
+        return;
+      }
+
+      if (!navigator.usb) {
+        toast('المتصفح لا يدعم WebUSB');
+        log('WebUSB غير مدعوم - استخدم Chrome', 'error');
+        return;
+      }
+
+      try {
+        log('جاري طلب إذن الاتصال...', 'info');
+        toast('اختر الجهاز');
+
+        device = await navigator.usb.requestDevice({
+          filters: [{ classCode: 255, subclassCode: 66, protocolCode: 1 }]
+        });
+
+        await device.open();
+        if (device.configuration === null) await device.selectConfiguration(1);
+
+        let claimed = false;
+        for (const iface of device.configuration.interfaces) {
+          for (const alt of iface.alternates) {
+            if (alt.interfaceClass === 255 && alt.interfaceSubclass === 66 && alt.interfaceProtocol === 1) {
+              await device.claimInterface(iface.interfaceNumber);
+              claimed = true;
+              break;
+            }
+          }
+          if (claimed) break;
+        }
+
+        if (!claimed) {
+          try { await device.claimInterface(1); } 
+          catch(e) {
+            log('فشل المطالبة بالواجهة. أغلق أي برنامج ADB آخر', 'error');
+            toast('فشل الاتصال');
+            await device.close();
+            return;
+          }
+        }
+
+        setConnected(true, device.productName || 'Android');
+        log('تم الاتصال بنجاح: ' + (device.productName || 'جهاز أندرويد'), 'success');
+        toast('تم الاتصال ✅');
+      } catch(err) {
+        log('خطأ: ' + (err.message || err), 'error');
+        toast('فشل أو تم الإلغاء');
+      }
+    }
+
+    async function readInfo() {
+      if (!device) return;
+      log('قراءة معلومات الجهاز...', 'info');
+      try {
+        log('الشركة: ' + (device.manufacturerName || 'غير معروف'), 'success');
+        log('المنتج: ' + (device.productName || 'غير معروف'), 'success');
+        log('Serial: ' + (device.serialNumber || 'N/A'), 'info');
+        log('Vendor: 0x' + device.vendorId.toString(16) + ' | Product: 0x' + device.productId.toString(16), 'info');
+        toast('تم قراءة المعلومات');
+      } catch(e) {
+        log('خطأ في القراءة', 'error');
+      }
+    }
+
+    function runMain() {
+      log('تشغيل التجريب الرئيسي...', 'info');
+      readInfo();
+      log('التجريب اكتمل', 'success');
+    }
+
+    function downloadApk() {
+      log('بدء تنزيل w.apk ...', 'info');
+      const a = document.createElement('a');
+      a.href = 'w.apk';
+      a.download = 'w.apk';
+      a.click();
+      toast('بدأ التنزيل');
+      log('تم طلب تنزيل ملف الواتساب', 'success');
+    }
+
+    document.getElementById('abFile').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        abFile = file;
+        const label = document.getElementById('fileLabel');
+        label.textContent = '✅ ' + file.name + ' (' + (file.size/1024/1024).toFixed(2) + ' MB)';
+        label.classList.add('has-file');
+        if (connected) document.getElementById('btnRestore').disabled = false;
+        log('تم اختيار ملف الباك أب: ' + file.name, 'success');
+        toast('تم اختيار الملف');
+      }
+    });
+
+    function installApk() {
+      if (!connected) return;
+      log('طلب تثبيت الواتساب القديم...', 'info');
+      toast('التثبيت التلقائي غير مكتمل بعد');
+      log('حالياً: نزّل الملف وثبته يدوياً أو استخدم أداة ADB خارجية', 'info');
+    }
+
+    function restoreBackup() {
+      if (!connected || !abFile) return;
+      log('طلب استعادة النسخة: ' + abFile.name, 'info');
+      toast('الاستعادة التلقائية غير مكتملة بعد');
+      log('حالياً: استخدم adb restore يدوياً بعد رفع الملف', 'info');
+    }
+
+    // Init
+    log('الموقع جاهز - FixWhatsApp Helper Pro v6.0', 'success');
+    log('الفني: باجيرا', 'info');
+    if (!navigator.usb) {
+      log('تحذير: WebUSB غير مدعوم', 'error');
+    } else {
+      log('WebUSB مدعوم ✓', 'success');
+    }
+
+    navigator.usb && navigator.usb.addEventListener('disconnect', (e) => {
+      if (device && e.device === device) {
+        device = null;
+        setConnected(false);
+        log('تم فصل الجهاز', 'error');
+        toast('تم فصل الجهاز');
+      }
+    });
+  </script>
+</body>
+</html>
